@@ -2395,6 +2395,289 @@
             font-weight: bold;
             box-shadow: 0 0 20px var(--rose-deep);
         }
+
+        /* ==================== ADMIN DASHBOARD ==================== */
+        #adminDashboard {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(91,51,70,0.55);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        #adminDashboard.show { display: flex; }
+        .admin-panel {
+            background: rgba(255,243,249,0.98);
+            border-radius: 28px;
+            padding: 36px;
+            width: 100%;
+            max-width: 860px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+            border: 1.5px solid rgba(255,255,255,0.9);
+            margin: auto;
+        }
+        .admin-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .admin-header h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 38px;
+            color: var(--rose-deep);
+            margin: 0;
+        }
+        .admin-header-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-admin-save {
+            background: linear-gradient(135deg, var(--pink-mid), var(--rose-deep));
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 26px;
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(226,65,123,0.25);
+            transition: all 0.3s ease;
+        }
+        .btn-admin-save:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(226,65,123,0.35); }
+        .btn-admin-reset {
+            background: rgba(255,255,255,0.8);
+            color: var(--plum-soft);
+            border: 2px solid rgba(226,65,123,0.2);
+            border-radius: 999px;
+            padding: 10px 20px;
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-admin-reset:hover { background: #fff; border-color: var(--rose-deep); color: var(--rose-deep); }
+        .btn-admin-close {
+            background: rgba(255,255,255,0.8);
+            color: var(--plum);
+            border: 2px solid rgba(91,51,70,0.15);
+            border-radius: 999px;
+            padding: 10px 20px;
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-admin-close:hover { background: #fff; }
+        .admin-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 28px;
+            border-bottom: 2px solid rgba(226,65,123,0.12);
+            padding-bottom: 14px;
+        }
+        .admin-tab-btn {
+            background: transparent;
+            border: 2px solid rgba(226,65,123,0.2);
+            border-radius: 999px;
+            padding: 8px 18px;
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--plum-soft);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .admin-tab-btn:hover { background: rgba(255,190,220,0.2); border-color: var(--pink-mid); color: var(--rose-deep); }
+        .admin-tab-btn.active { background: var(--rose-deep); color: #fff; border-color: var(--rose-deep); }
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+        .admin-section h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 26px;
+            color: var(--rose-deep);
+            margin: 0 0 16px;
+        }
+        .admin-field-label {
+            display: block;
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--plum-soft);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .admin-input {
+            width: 100%;
+            border: 2px solid rgba(226,65,123,0.2);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.8);
+            padding: 12px 16px;
+            font-family: 'Quicksand';
+            font-size: 15px;
+            color: var(--plum);
+            outline: none;
+            margin-bottom: 14px;
+            caret-color: var(--rose-deep);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            box-sizing: border-box;
+        }
+        .admin-input:focus { border-color: var(--pink-mid); box-shadow: 0 0 0 4px rgba(255,142,195,0.2); }
+        .admin-textarea {
+            width: 100%;
+            border: 2px solid rgba(226,65,123,0.2);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.8);
+            padding: 12px 16px;
+            font-family: 'Quicksand';
+            font-size: 15px;
+            color: var(--plum);
+            outline: none;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 14px;
+            caret-color: var(--rose-deep);
+            transition: border-color 0.2s ease;
+            box-sizing: border-box;
+        }
+        .admin-textarea:focus { border-color: var(--pink-mid); box-shadow: 0 0 0 4px rgba(255,142,195,0.2); }
+        .admin-card-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+        .admin-card {
+            background: rgba(255,255,255,0.9);
+            border: 1.5px solid rgba(226,65,123,0.15);
+            border-radius: 16px;
+            padding: 18px;
+            position: relative;
+            transition: box-shadow 0.2s ease;
+        }
+        .admin-card:hover { box-shadow: 0 6px 20px rgba(226,65,123,0.1); }
+        .admin-card-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+        .admin-card-row > * { flex: 1; min-width: 160px; }
+        .admin-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .admin-card-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 20px;
+            color: var(--rose-deep);
+        }
+        .admin-card-actions { display: flex; gap: 8px; }
+        .btn-admin-del {
+            background: rgba(255,100,100,0.1);
+            color: #c0392b;
+            border: 1.5px solid rgba(255,100,100,0.3);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-admin-del:hover { background: rgba(255,100,100,0.2); }
+        .btn-admin-move {
+            background: rgba(226,65,123,0.08);
+            color: var(--plum-soft);
+            border: 1.5px solid rgba(226,65,123,0.15);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-admin-move:hover { background: rgba(226,65,123,0.15); }
+        .btn-admin-add {
+            background: rgba(226,65,123,0.08);
+            color: var(--rose-deep);
+            border: 2px dashed rgba(226,65,123,0.3);
+            border-radius: 14px;
+            padding: 12px 20px;
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.25s ease;
+        }
+        .btn-admin-add:hover { background: rgba(226,65,123,0.15); border-color: var(--rose-deep); }
+        .btn-admin-upload {
+            background: rgba(255,190,220,0.4);
+            color: var(--rose-deep);
+            border: 1.5px solid rgba(226,65,123,0.2);
+            border-radius: 12px;
+            padding: 8px 14px;
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .btn-admin-upload:hover { background: rgba(255,190,220,0.8); border-color: var(--pink-mid); }
+        .admin-divider {
+            height: 1.5px;
+            background: linear-gradient(90deg, transparent, rgba(226,65,123,0.2), transparent);
+            margin: 24px 0;
+        }
+        .admin-success-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: linear-gradient(135deg, var(--pink-mid), var(--rose-deep));
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 999px;
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 12px 32px rgba(226,65,123,0.35);
+            z-index: 20000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+        }
+        .admin-success-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        /* Admin login gate */
+        #adminLoginGate { text-align: center; padding: 40px 0; }
+        #adminLoginGate h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 32px;
+            color: var(--rose-deep);
+            margin-bottom: 20px;
+        }
+        #adminPasswordInput {
+            border: 2px solid rgba(226,65,123,0.3);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.8);
+            padding: 14px 20px;
+            font-family: 'Quicksand';
+            font-size: 16px;
+            color: var(--plum);
+            outline: none;
+            margin-bottom: 14px;
+            width: 280px;
+            text-align: center;
+        }
+        #adminPasswordInput:focus { border-color: var(--pink-mid); }
+        #adminContent { display: none; }
     </style>
 </head>
 
@@ -2418,15 +2701,15 @@
             <!-- Birthday text -->
             <div class="ws-text-block">
                 <p class="ws-eyebrow">🎀 a very special day 🎀</p>
-                <h1 class="ws-title">HAPPY BIRTHDAYY<br>BUBUUUUUU ❤️</h1>
-                <p class="ws-subtitle">Someone extremely special was born today.<br>This little corner of the internet
+                <h1 class="ws-title" id="wsTitle">HAPPY BIRTHDAYY<br>BUBUUUUUU ❤️</h1>
+                <p class="ws-subtitle" id="wsSubtitle">Someone extremely special was born today.<br>This little corner of the internet
                     is all for you.</p>
             </div>
 
             <!-- CTA Button -->
             <button class="ws-btn" id="openGiftBtn">
                 <span class="ws-btn-icon">🎁</span>
-                <span class="ws-btn-text">OPEN YOUR BIRTHDAY GIFT</span>
+                <span class="ws-btn-text" id="wsBtnText">OPEN YOUR BIRTHDAY GIFT</span>
                 <span class="ws-btn-sparkle">✨</span>
             </button>
 
@@ -2539,8 +2822,8 @@
                 <svg class="kitty-hero" viewBox="0 0 120 100">
                     <use href="#kittyIcon"></use>
                 </svg>
-                <h1>hi munchkin, this one's for you</h1>
-                <p class="sub">a little corner of the internet just for us — notes, letters, and everything pink 🌷</p>
+                <h1 id="homeTitle">hi munchkin, this one's for you</h1>
+                <p class="sub" id="homeSubtitle">a little corner of the internet just for us — notes, letters, and everything pink 🌷</p>
             </div>
 
             <!-- COUNTDOWN -->
@@ -2597,7 +2880,7 @@
 
             <div class="rose-divider reveal"><span class="line"></span>🌸<span class="line"></span></div>
 
-            <p class="quote-block reveal">"of all the places on the internet, i still like this one the most — because
+            <p class="quote-block reveal" id="homeQuote">"of all the places on the internet, i still like this one the most — because
                 it has
                 you in it."</p>
 
@@ -2822,9 +3105,9 @@
                 <input type="password" id="vaultPwd" placeholder="Password (hint: hello kitty)">
                 <button class="btn-pink" id="vaultBtn">Unlock 🔐</button>
                 <div class="vault-content" id="vaultContent">
-                    <h3 style="color:var(--rose-deep); font-family:'Dancing Script'; font-size:32px;">Access Granted!
+                    <h3 id="vaultTitle" style="color:var(--rose-deep); font-family:'Dancing Script'; font-size:32px;">Access Granted!
                     </h3>
-                    <p style="color:var(--plum-soft);">I can't wait for all our future plans together. The best is yet
+                    <p id="vaultMessage" style="color:var(--plum-soft);">I can't wait for all our future plans together. The best is yet
                         to come.</p>
                     <button class="btn-pink" id="triggerFinalBtn" style="margin-top: 20px;">Open Final Surprise
                         🎁</button>
@@ -3053,6 +3336,135 @@
             <use href="#kittyIcon"></use>
         </svg> made with 🌷 and probably too much pink</footer>
 
+    <!-- ADMIN DASHBOARD -->
+    <div id="adminDashboard" role="dialog" aria-modal="true" aria-label="Admin Dashboard">
+        <div class="admin-panel">
+            <!-- Login Gate -->
+            <div id="adminLoginGate">
+                <h3>🔐 Admin Dashboard</h3>
+                <p style="color:var(--plum-soft);font-size:14px;margin-bottom:18px;">Enter admin password to continue.</p>
+                <br>
+                <input type="password" id="adminPasswordInput" placeholder="admin password" autocomplete="off">
+                <br>
+                <div style="display:flex;gap:10px;justify-content:center;margin-top:8px;">
+                    <button class="btn-admin-save" id="adminLoginBtn">Enter 🌸</button>
+                    <button class="btn-admin-close" id="adminCloseBtnGate">Cancel</button>
+                </div>
+            </div>
+
+            <!-- Dashboard Content (shown after login) -->
+            <div id="adminContent">
+                <div class="admin-header">
+                    <h2>✨ Admin Dashboard</h2>
+                    <div class="admin-header-btns">
+                        <button class="btn-admin-save" id="adminSaveAllBtn">💾 Save All</button>
+                        <button class="btn-admin-reset" id="adminResetBtn">↺ Reset to Defaults</button>
+                        <button class="btn-admin-close" id="adminCloseBtn">✕ Close</button>
+                    </div>
+                </div>
+
+                <!-- Section Tabs -->
+                <div class="admin-tabs">
+                    <button class="admin-tab-btn active" data-admin-tab="welcome">Welcome</button>
+                    <button class="admin-tab-btn" data-admin-tab="home">Home</button>
+                    <button class="admin-tab-btn" data-admin-tab="timeline">Our Story</button>
+                    <button class="admin-tab-btn" data-admin-tab="jar">Memory Jar</button>
+                    <button class="admin-tab-btn" data-admin-tab="openwhen">Open When</button>
+                    <button class="admin-tab-btn" data-admin-tab="scrapbook">Scrapbook</button>
+                    <button class="admin-tab-btn" data-admin-tab="balloon">Balloon Game</button>
+                    <button class="admin-tab-btn" data-admin-tab="vault">Love Vault</button>
+                    <button class="admin-tab-btn" data-admin-tab="settings">Settings</button>
+                </div>
+
+                <!-- Welcome Screen Section -->
+                <div class="admin-section active" id="admin-welcome">
+                    <h3>Welcome Screen</h3>
+                    <label class="admin-field-label">Heading (HTML allowed)</label>
+                    <textarea class="admin-textarea" id="ad-ws-title" rows="2"></textarea>
+                    <label class="admin-field-label">Subtitle (HTML allowed)</label>
+                    <textarea class="admin-textarea" id="ad-ws-subtitle" rows="3"></textarea>
+                    <label class="admin-field-label">Button Text</label>
+                    <input class="admin-input" id="ad-ws-btn" type="text">
+                </div>
+
+                <!-- Home Page Section -->
+                <div class="admin-section" id="admin-home">
+                    <h3>Home Page</h3>
+                    <label class="admin-field-label">Hero Heading</label>
+                    <input class="admin-input" id="ad-home-title" type="text">
+                    <label class="admin-field-label">Hero Subtitle</label>
+                    <input class="admin-input" id="ad-home-subtitle" type="text">
+                    <label class="admin-field-label">Quote Block</label>
+                    <textarea class="admin-textarea" id="ad-home-quote" rows="3"></textarea>
+                    <div class="admin-divider"></div>
+                    <h3>Gallery Media</h3>
+                    <p style="color:var(--plum-soft);font-size:13px;margin-bottom:14px;">Gallery media is uploaded via the main upload panel (visible at <code>?admin=1</code>). Use Supabase to manage existing media.</p>
+                </div>
+
+                <!-- Our Story Timeline -->
+                <div class="admin-section" id="admin-timeline">
+                    <h3>Our Story Timeline</h3>
+                    <div class="admin-card-list" id="ad-timeline-list"></div>
+                    <button class="btn-admin-add" id="ad-timeline-add">+ Add Timeline Event</button>
+                </div>
+
+                <!-- Memory Jar -->
+                <div class="admin-section" id="admin-jar">
+                    <h3>Memory Jar — Reasons</h3>
+                    <div class="admin-card-list" id="ad-jar-list"></div>
+                    <button class="btn-admin-add" id="ad-jar-add">+ Add Reason</button>
+                </div>
+
+                <!-- Open When Letters -->
+                <div class="admin-section" id="admin-openwhen">
+                    <h3>Open When Letters</h3>
+                    <div class="admin-card-list" id="ad-openwhen-list"></div>
+                    <button class="btn-admin-add" id="ad-openwhen-add">+ Add Letter</button>
+                </div>
+
+                <!-- Scrapbook -->
+                <div class="admin-section" id="admin-scrapbook">
+                    <h3>Scrapbook Pages</h3>
+                    <div class="admin-card-list" id="ad-scrapbook-list"></div>
+                    <button class="btn-admin-add" id="ad-scrapbook-add">+ Add Page</button>
+                </div>
+
+                <!-- Balloon Game -->
+                <div class="admin-section" id="admin-balloon">
+                    <h3>Balloon Game Messages</h3>
+                    <p style="color:var(--plum-soft);font-size:13px;margin-bottom:14px;">Each balloon pops to reveal a random message from this list.</p>
+                    <div class="admin-card-list" id="ad-balloon-list"></div>
+                    <button class="btn-admin-add" id="ad-balloon-add">+ Add Message</button>
+                </div>
+
+                <!-- Love Vault -->
+                <div class="admin-section" id="admin-vault">
+                    <h3>Love Vault</h3>
+                    <label class="admin-field-label">Vault Password</label>
+                    <input class="admin-input" id="ad-vault-password" type="text" placeholder="hello kitty">
+                    <label class="admin-field-label">Title (shown after unlock)</label>
+                    <input class="admin-input" id="ad-vault-title" type="text">
+                    <label class="admin-field-label">Message (shown after unlock)</label>
+                    <textarea class="admin-textarea" id="ad-vault-message" rows="3"></textarea>
+                </div>
+
+                <!-- Settings -->
+                <div class="admin-section" id="admin-settings">
+                    <h3>Admin Settings</h3>
+                    <label class="admin-field-label">Admin Dashboard Password</label>
+                    <input class="admin-input" id="ad-admin-password" type="text" placeholder="admin123">
+                    <p style="color:var(--plum-soft);font-size:12px;margin-top:-8px;margin-bottom:18px;">This is the password used to access this dashboard. Save to apply.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin success toast -->
+    <div class="admin-success-toast" id="adminSuccessToast">✅ Saved successfully!</div>
+
+    <!-- Admin trigger: long-press on footer or Ctrl+Shift+A -->
+    <button id="adminTriggerBtn" style="position:fixed;bottom:0;left:0;width:40px;height:40px;opacity:0;z-index:99;cursor:default;background:none;border:none;" title="" aria-hidden="true"></button>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
     <script>
@@ -3120,8 +3532,96 @@
             secretMessage: "You are the smartest and cutest for finding this secret page.",
 
             // Photobooth Stickers
-            pbStickers: ['🌸', '🎀', '✨', '💖', '🍓', '🎂']
+            pbStickers: ['🌸', '🎀', '✨', '💖', '🍓', '🎂'],
+
+            // Welcome Screen defaults
+            welcomeTitle: "HAPPY BIRTHDAYY<br>BUBUUUUUU ❤️",
+            welcomeSubtitle: "Someone extremely special was born today.<br>This little corner of the internet is all for you.",
+            welcomeBtnText: "OPEN YOUR BIRTHDAY GIFT",
+
+            // Home Page defaults
+            homeTitle: "hi munchkin, this one's for you",
+            homeSubtitle: "a little corner of the internet just for us — notes, letters, and everything pink 🌷",
+            homeQuote: "\"of all the places on the internet, i still like this one the most — because it has you in it.\"",
+
+            // Vault defaults
+            vaultPassword: "hello kitty",
+            vaultTitle: "Access Granted!",
+            vaultMessage: "I can't wait for all our future plans together. The best is yet to come.",
+
+            // Admin Dashboard password
+            adminPassword: "admin123"
         };
+
+        /* ================= DATA LAYER: localStorage persistence ================= */
+        const DATA_KEY = 'munchkin_website_data';
+
+        // Deep-clone defaults from WEBSITE_CONFIG so we never mutate the original
+        function getDefaults() {
+            return {
+                welcomeTitle: WEBSITE_CONFIG.welcomeTitle,
+                welcomeSubtitle: WEBSITE_CONFIG.welcomeSubtitle,
+                welcomeBtnText: WEBSITE_CONFIG.welcomeBtnText,
+                homeTitle: WEBSITE_CONFIG.homeTitle,
+                homeSubtitle: WEBSITE_CONFIG.homeSubtitle,
+                homeQuote: WEBSITE_CONFIG.homeQuote,
+                timeline: JSON.parse(JSON.stringify(WEBSITE_CONFIG.timeline)),
+                loveReasons: [...WEBSITE_CONFIG.loveReasons],
+                openWhenLetters: JSON.parse(JSON.stringify(WEBSITE_CONFIG.openWhenLetters)),
+                scrapbookImages: JSON.parse(JSON.stringify(WEBSITE_CONFIG.scrapbookImages)),
+                balloonMessages: [...WEBSITE_CONFIG.balloonMessages],
+                vaultPassword: WEBSITE_CONFIG.vaultPassword,
+                vaultTitle: WEBSITE_CONFIG.vaultTitle,
+                vaultMessage: WEBSITE_CONFIG.vaultMessage,
+                adminPassword: WEBSITE_CONFIG.adminPassword
+            };
+        }
+
+        // WEBSITE_DATA: the live, editable data object
+        let WEBSITE_DATA = getDefaults();
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(DATA_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    // Merge: override defaults with saved keys
+                    WEBSITE_DATA = Object.assign(getDefaults(), parsed);
+                }
+            } catch (e) {
+                console.warn('loadData: failed to parse localStorage', e);
+                WEBSITE_DATA = getDefaults();
+            }
+            // Sync WEBSITE_CONFIG arrays so existing render functions use the live data
+            _syncConfigFromData();
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(DATA_KEY, JSON.stringify(WEBSITE_DATA));
+                _syncConfigFromData();
+            } catch (e) {
+                console.warn('saveData: failed', e);
+            }
+        }
+
+        function resetData() {
+            localStorage.removeItem(DATA_KEY);
+            WEBSITE_DATA = getDefaults();
+            _syncConfigFromData();
+        }
+
+        // Keep WEBSITE_CONFIG arrays in sync so existing render functions pick up changes
+        function _syncConfigFromData() {
+            WEBSITE_CONFIG.timeline = WEBSITE_DATA.timeline;
+            WEBSITE_CONFIG.loveReasons = WEBSITE_DATA.loveReasons;
+            WEBSITE_CONFIG.openWhenLetters = WEBSITE_DATA.openWhenLetters;
+            WEBSITE_CONFIG.scrapbookImages = WEBSITE_DATA.scrapbookImages;
+            WEBSITE_CONFIG.balloonMessages = WEBSITE_DATA.balloonMessages;
+        }
+
+        // Load persisted data immediately (before any render calls)
+        loadData();
 
         // --- Music System Initialization ---
         function initMusicSystem() {
@@ -3519,14 +4019,14 @@
             });
         });
 
-        // 4. Memory Jar
-        const reasons = WEBSITE_CONFIG.loveReasons;
+        // 4. Memory Jar — always reads from live WEBSITE_DATA
         document.getElementById('jarBtn').addEventListener('click', function () {
             const paper = document.getElementById('jarPaper');
             paper.style.display = 'block';
             paper.style.animation = 'none';
             paper.offsetHeight; /* trigger reflow */
             paper.style.animation = 'fadeUp 0.5s ease forwards';
+            const reasons = WEBSITE_DATA.loveReasons;
             const randomReason = reasons[Math.floor(Math.random() * reasons.length)];
             paper.innerText = randomReason;
         });
@@ -3572,7 +4072,10 @@
                     clearInterval(upAnim);
                     balloonsPopped++;
 
-                    const msgs = ["Pop!", "Yay!", "Cute!", "Love you!"];
+                    // Use WEBSITE_DATA messages (always live)
+                    const msgs = (WEBSITE_DATA.balloonMessages && WEBSITE_DATA.balloonMessages.length)
+                        ? WEBSITE_DATA.balloonMessages
+                        : ["Pop!", "Yay!", "Cute!", "Love you!"];
                     const msg = document.createElement('div');
                     msg.className = 'balloon-msg';
                     msg.innerText = msgs[Math.floor(Math.random() * msgs.length)];
@@ -3590,12 +4093,19 @@
             }, 1000);
         }
 
-        // 7. Love Vault & Final Surprise
+        // 7. Love Vault & Final Surprise — reads password from WEBSITE_DATA
         const vaultBtn = document.getElementById('vaultBtn');
         if (vaultBtn) {
             vaultBtn.addEventListener('click', () => {
-                const pwd = document.getElementById('vaultPwd').value.toLowerCase();
-                if (pwd === 'hello kitty' || pwd === 'hellokitty') {
+                const pwd = document.getElementById('vaultPwd').value.toLowerCase().trim();
+                const correctPwd = (WEBSITE_DATA.vaultPassword || WEBSITE_CONFIG.secretPassword).toLowerCase().trim();
+                const correctPwdAlt = correctPwd.replace(/\s+/g, ''); // hellokitty variant
+                if (pwd === correctPwd || pwd === correctPwdAlt) {
+                    // Apply WEBSITE_DATA vault content
+                    const vaultTitleEl = document.getElementById('vaultTitle');
+                    const vaultMsgEl = document.getElementById('vaultMessage');
+                    if (vaultTitleEl) vaultTitleEl.textContent = WEBSITE_DATA.vaultTitle || WEBSITE_CONFIG.vaultTitle;
+                    if (vaultMsgEl) vaultMsgEl.textContent = WEBSITE_DATA.vaultMessage || WEBSITE_CONFIG.vaultMessage;
                     document.getElementById('vaultContent').style.display = 'block';
                     document.getElementById('vaultBtn').style.display = 'none';
                     document.getElementById('vaultPwd').style.display = 'none';
@@ -4157,6 +4667,544 @@
             const up = document.getElementById('uploadPanel');
             if (up) up.style.display = 'block';
         }
+
+        /* ====================================================================
+           APPLY WEBSITE_DATA TO THE PAGE DOM
+           Called once on load (after loadData) and after each admin save.
+        ==================================================================== */
+        function applyDataToPage() {
+            // Welcome Screen
+            const wsTitle = document.getElementById('wsTitle');
+            const wsSubtitle = document.getElementById('wsSubtitle');
+            const wsBtnText = document.getElementById('wsBtnText');
+            if (wsTitle) wsTitle.innerHTML = WEBSITE_DATA.welcomeTitle;
+            if (wsSubtitle) wsSubtitle.innerHTML = WEBSITE_DATA.welcomeSubtitle;
+            if (wsBtnText) wsBtnText.textContent = WEBSITE_DATA.welcomeBtnText;
+
+            // Home Page
+            const homeTitle = document.getElementById('homeTitle');
+            const homeSubtitle = document.getElementById('homeSubtitle');
+            const homeQuote = document.getElementById('homeQuote');
+            if (homeTitle) homeTitle.textContent = WEBSITE_DATA.homeTitle;
+            if (homeSubtitle) homeSubtitle.textContent = WEBSITE_DATA.homeSubtitle;
+            if (homeQuote) homeQuote.textContent = WEBSITE_DATA.homeQuote;
+
+            // Re-render dynamic sections
+            renderTimeline();
+            renderOpenWhen();
+            renderScrapbook();
+        }
+
+        // Apply persisted data to page immediately
+        applyDataToPage();
+
+        /* ====================================================================
+           ADMIN DASHBOARD LOGIC
+        ==================================================================== */
+        (function initAdminDashboard() {
+            const dashboard = document.getElementById('adminDashboard');
+            const loginGate = document.getElementById('adminLoginGate');
+            const adminContent = document.getElementById('adminContent');
+            const passwordInput = document.getElementById('adminPasswordInput');
+            const loginBtn = document.getElementById('adminLoginBtn');
+            const closeBtnGate = document.getElementById('adminCloseBtnGate');
+            const closeBtn = document.getElementById('adminCloseBtn');
+            const saveAllBtn = document.getElementById('adminSaveAllBtn');
+            const resetBtn = document.getElementById('adminResetBtn');
+            const successToast = document.getElementById('adminSuccessToast');
+
+            function openDashboard() {
+                dashboard.classList.add('show');
+                loginGate.style.display = 'block';
+                adminContent.style.display = 'none';
+                passwordInput.value = '';
+                setTimeout(() => passwordInput.focus(), 100);
+            }
+
+            function closeDashboard() {
+                dashboard.classList.remove('show');
+            }
+
+            function showSuccessToast(msg) {
+                successToast.textContent = msg || '✅ Saved successfully!';
+                successToast.classList.add('show');
+                setTimeout(() => successToast.classList.remove('show'), 2800);
+            }
+
+            // --- Keyboard shortcut: Ctrl + Shift + A ---
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+                    e.preventDefault();
+                    openDashboard();
+                }
+            });
+
+            // --- Hidden trigger button (bottom-left corner) ---
+            let triggerHoldTimer = null;
+            const triggerBtn = document.getElementById('adminTriggerBtn');
+            if (triggerBtn) {
+                triggerBtn.addEventListener('mousedown', () => {
+                    triggerHoldTimer = setTimeout(() => openDashboard(), 2000);
+                });
+                triggerBtn.addEventListener('mouseup', () => clearTimeout(triggerHoldTimer));
+                triggerBtn.addEventListener('mouseleave', () => clearTimeout(triggerHoldTimer));
+                triggerBtn.addEventListener('touchstart', () => {
+                    triggerHoldTimer = setTimeout(() => openDashboard(), 2000);
+                }, { passive: true });
+                triggerBtn.addEventListener('touchend', () => clearTimeout(triggerHoldTimer));
+            }
+
+            // --- URL param: ?admin=1 auto-opens dashboard ---
+            if (window.location.search.includes('admin=1')) {
+                setTimeout(openDashboard, 800);
+            }
+
+            // --- Login ---
+            function attemptLogin() {
+                const entered = passwordInput.value.trim();
+                const correct = WEBSITE_DATA.adminPassword || WEBSITE_CONFIG.adminPassword;
+                if (entered === correct) {
+                    loginGate.style.display = 'none';
+                    adminContent.style.display = 'block';
+                    populateAdminForms();
+                } else {
+                    passwordInput.style.borderColor = '#e74c3c';
+                    passwordInput.value = '';
+                    passwordInput.placeholder = 'Wrong password!';
+                    setTimeout(() => {
+                        passwordInput.style.borderColor = '';
+                        passwordInput.placeholder = 'admin password';
+                    }, 1500);
+                }
+            }
+
+            if (loginBtn) loginBtn.addEventListener('click', attemptLogin);
+            if (passwordInput) passwordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') attemptLogin(); });
+            if (closeBtnGate) closeBtnGate.addEventListener('click', closeDashboard);
+            if (closeBtn) closeBtn.addEventListener('click', closeDashboard);
+
+            // Close on backdrop click
+            dashboard.addEventListener('click', (e) => {
+                if (e.target === dashboard) closeDashboard();
+            });
+
+            // --- Tab switching inside admin ---
+            const adminTabBtns = document.querySelectorAll('.admin-tab-btn');
+            const adminSections = document.querySelectorAll('.admin-section');
+            adminTabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    adminTabBtns.forEach(b => b.classList.remove('active'));
+                    adminSections.forEach(s => s.classList.remove('active'));
+                    btn.classList.add('active');
+                    const target = document.getElementById('admin-' + btn.dataset.adminTab);
+                    if (target) target.classList.add('active');
+                });
+            });
+
+            // --- Populate all forms from WEBSITE_DATA ---
+            function populateAdminForms() {
+                // Welcome Screen
+                _set('ad-ws-title', WEBSITE_DATA.welcomeTitle);
+                _set('ad-ws-subtitle', WEBSITE_DATA.welcomeSubtitle);
+                _set('ad-ws-btn', WEBSITE_DATA.welcomeBtnText);
+
+                // Home Page
+                _set('ad-home-title', WEBSITE_DATA.homeTitle);
+                _set('ad-home-subtitle', WEBSITE_DATA.homeSubtitle);
+                _set('ad-home-quote', WEBSITE_DATA.homeQuote);
+
+                // Vault
+                _set('ad-vault-password', WEBSITE_DATA.vaultPassword);
+                _set('ad-vault-title', WEBSITE_DATA.vaultTitle);
+                _set('ad-vault-message', WEBSITE_DATA.vaultMessage);
+
+                // Settings
+                _set('ad-admin-password', WEBSITE_DATA.adminPassword);
+
+                // List sections
+                renderAdminTimeline();
+                renderAdminJar();
+                renderAdminOpenWhen();
+                renderAdminScrapbook();
+                renderAdminBalloon();
+            }
+
+            function _set(id, val) {
+                const el = document.getElementById(id);
+                if (el) el.value = val || '';
+            }
+            function _get(id) {
+                const el = document.getElementById(id);
+                return el ? el.value : '';
+            }
+
+            // --- Save All ---
+            if (saveAllBtn) {
+                saveAllBtn.addEventListener('click', () => {
+                    collectAllForms();
+                    saveData();
+                    applyDataToPage();
+                    showSuccessToast('✅ All changes saved!');
+                });
+            }
+
+            // --- Reset to Defaults ---
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    if (!confirm('Reset ALL content to defaults? This cannot be undone.')) return;
+                    resetData();
+                    applyDataToPage();
+                    populateAdminForms();
+                    showSuccessToast('↺ Reset to defaults!');
+                });
+            }
+
+            function collectAllForms() {
+                // Welcome Screen
+                WEBSITE_DATA.welcomeTitle = _get('ad-ws-title');
+                WEBSITE_DATA.welcomeSubtitle = _get('ad-ws-subtitle');
+                WEBSITE_DATA.welcomeBtnText = _get('ad-ws-btn');
+
+                // Home Page
+                WEBSITE_DATA.homeTitle = _get('ad-home-title');
+                WEBSITE_DATA.homeSubtitle = _get('ad-home-subtitle');
+                WEBSITE_DATA.homeQuote = _get('ad-home-quote');
+
+                // Vault
+                WEBSITE_DATA.vaultPassword = _get('ad-vault-password');
+                WEBSITE_DATA.vaultTitle = _get('ad-vault-title');
+                WEBSITE_DATA.vaultMessage = _get('ad-vault-message');
+
+                // Settings
+                const newAdminPwd = _get('ad-admin-password').trim();
+                if (newAdminPwd) WEBSITE_DATA.adminPassword = newAdminPwd;
+
+                // Timeline — collect from rendered cards
+                WEBSITE_DATA.timeline = collectCardList('ad-timeline-list', ['title','date','description','image']);
+
+                // Memory Jar
+                WEBSITE_DATA.loveReasons = collectSimpleList('ad-jar-list');
+
+                // Open When
+                WEBSITE_DATA.openWhenLetters = collectCardList('ad-openwhen-list', ['title','body','image','audio']);
+
+                // Scrapbook
+                WEBSITE_DATA.scrapbookImages = collectCardList('ad-scrapbook-list', ['src','caption']);
+
+                // Balloon Messages
+                WEBSITE_DATA.balloonMessages = collectSimpleList('ad-balloon-list');
+
+                _syncConfigFromData();
+            }
+
+            function collectCardList(listId, fields) {
+                const list = document.getElementById(listId);
+                if (!list) return [];
+                const cards = list.querySelectorAll('.admin-card');
+                return Array.from(cards).map(card => {
+                    const obj = {};
+                    fields.forEach(f => {
+                        const el = card.querySelector('[data-field="' + f + '"]');
+                        obj[f] = el ? el.value : '';
+                    });
+                    return obj;
+                });
+            }
+
+            function collectSimpleList(listId) {
+                const list = document.getElementById(listId);
+                if (!list) return [];
+                return Array.from(list.querySelectorAll('[data-simple-item]'))
+                    .map(el => el.value.trim())
+                    .filter(v => v !== '');
+            }
+
+            // ---- Timeline Admin ----
+            function renderAdminTimeline() {
+                const list = document.getElementById('ad-timeline-list');
+                if (!list) return;
+                list.innerHTML = '';
+                WEBSITE_DATA.timeline.forEach((item, i) => {
+                    list.appendChild(makeTimelineCard(item, i));
+                });
+            }
+
+            function makeTimelineCard(item, i) {
+                const card = document.createElement('div');
+                card.className = 'admin-card';
+                card.innerHTML = `
+                    <div class="admin-card-header">
+                        <span class="admin-card-title">Event ${i + 1}</span>
+                        <div class="admin-card-actions">
+                            <button class="btn-admin-move" data-dir="up">↑</button>
+                            <button class="btn-admin-move" data-dir="down">↓</button>
+                            <button class="btn-admin-del">✕ Remove</button>
+                        </div>
+                    </div>
+                    <div class="admin-card-row">
+                        <div>
+                            <label class="admin-field-label">Title</label>
+                            <input class="admin-input" data-field="title" value="${_esc(item.title)}" placeholder="Event title">
+                        </div>
+                        <div>
+                            <label class="admin-field-label">Image</label>
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <img src="${_esc(item.image || '')}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;display:${item.image ? 'block' : 'none'};">
+                                <button type="button" class="btn-admin-upload" onclick="this.nextElementSibling.click()">Upload 📸</button>
+                                <input type="file" accept="image/*" style="display:none" class="admin-file-input">
+                                <input type="hidden" data-field="image" value="${_esc(item.image || '')}">
+                            </div>
+                        </div>
+                    </div>
+                    <label class="admin-field-label">Description</label>
+                    <textarea class="admin-textarea" data-field="description" rows="2">${_esc(item.description)}</textarea>
+                `;
+                _bindCardActions(card, 'ad-timeline-list', WEBSITE_DATA.timeline, i, renderAdminTimeline);
+                return card;
+            }
+
+            document.getElementById('ad-timeline-add').addEventListener('click', () => {
+                WEBSITE_DATA.timeline.push({ title: 'New Event', date: 'Date', description: '', image: '' });
+                renderAdminTimeline();
+            });
+
+            // ---- Memory Jar Admin ----
+            function renderAdminJar() {
+                const list = document.getElementById('ad-jar-list');
+                if (!list) return;
+                list.innerHTML = '';
+                WEBSITE_DATA.loveReasons.forEach((reason, i) => {
+                    list.appendChild(makeJarCard(reason, i));
+                });
+            }
+
+            function makeJarCard(reason, i) {
+                const card = document.createElement('div');
+                card.className = 'admin-card';
+                card.innerHTML = `
+                    <div class="admin-card-header">
+                        <span class="admin-card-title">Reason ${i + 1}</span>
+                        <div class="admin-card-actions">
+                            <button class="btn-admin-move" data-dir="up">↑</button>
+                            <button class="btn-admin-move" data-dir="down">↓</button>
+                            <button class="btn-admin-del">✕ Remove</button>
+                        </div>
+                    </div>
+                    <input class="admin-input" data-simple-item value="${_esc(reason)}" placeholder="I love you because...">
+                `;
+                _bindCardActions(card, 'ad-jar-list', WEBSITE_DATA.loveReasons, i, renderAdminJar);
+                return card;
+            }
+
+            document.getElementById('ad-jar-add').addEventListener('click', () => {
+                WEBSITE_DATA.loveReasons.push('New reason...');
+                renderAdminJar();
+            });
+
+            // ---- Open When Admin ----
+            function renderAdminOpenWhen() {
+                const list = document.getElementById('ad-openwhen-list');
+                if (!list) return;
+                list.innerHTML = '';
+                WEBSITE_DATA.openWhenLetters.forEach((letter, i) => {
+                    list.appendChild(makeOpenWhenCard(letter, i));
+                });
+            }
+
+            function makeOpenWhenCard(letter, i) {
+                const card = document.createElement('div');
+                card.className = 'admin-card';
+                card.innerHTML = `
+                    <div class="admin-card-header">
+                        <span class="admin-card-title">Letter ${i + 1}</span>
+                        <div class="admin-card-actions">
+                            <button class="btn-admin-move" data-dir="up">↑</button>
+                            <button class="btn-admin-move" data-dir="down">↓</button>
+                            <button class="btn-admin-del">✕ Remove</button>
+                        </div>
+                    </div>
+                    <label class="admin-field-label">Title (e.g. "you miss me")</label>
+                    <input class="admin-input" data-field="title" value="${_esc(letter.title)}" placeholder="you miss me">
+                    <label class="admin-field-label">Body</label>
+                    <textarea class="admin-textarea" data-field="body" rows="3">${_esc(letter.body)}</textarea>
+                    <div class="admin-card-row">
+                        <div>
+                            <label class="admin-field-label">Image (optional)</label>
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <img src="${_esc(letter.image || '')}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;display:${letter.image ? 'block' : 'none'};">
+                                <button type="button" class="btn-admin-upload" onclick="this.nextElementSibling.click()">Upload 📸</button>
+                                <input type="file" accept="image/*" style="display:none" class="admin-file-input">
+                                <input type="hidden" data-field="image" value="${_esc(letter.image || '')}">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="admin-field-label">Audio URL (optional)</label>
+                            <input class="admin-input" data-field="audio" value="${_esc(letter.audio || '')}" placeholder="https://...">
+                        </div>
+                    </div>
+                `;
+                _bindCardActions(card, 'ad-openwhen-list', WEBSITE_DATA.openWhenLetters, i, renderAdminOpenWhen);
+                return card;
+            }
+
+            document.getElementById('ad-openwhen-add').addEventListener('click', () => {
+                WEBSITE_DATA.openWhenLetters.push({ title: 'new occasion', body: '', image: '', audio: '' });
+                renderAdminOpenWhen();
+            });
+
+            // ---- Scrapbook Admin ----
+            function renderAdminScrapbook() {
+                const list = document.getElementById('ad-scrapbook-list');
+                if (!list) return;
+                list.innerHTML = '';
+                WEBSITE_DATA.scrapbookImages.forEach((page, i) => {
+                    list.appendChild(makeScrapbookCard(page, i));
+                });
+            }
+
+            function makeScrapbookCard(page, i) {
+                const card = document.createElement('div');
+                card.className = 'admin-card';
+                card.innerHTML = `
+                    <div class="admin-card-header">
+                        <span class="admin-card-title">Page ${i + 1}</span>
+                        <div class="admin-card-actions">
+                            <button class="btn-admin-move" data-dir="up">↑</button>
+                            <button class="btn-admin-move" data-dir="down">↓</button>
+                            <button class="btn-admin-del">✕ Remove</button>
+                        </div>
+                    </div>
+                    <label class="admin-field-label">Image</label>
+                    <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px;">
+                        <img src="${_esc(page.src)}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;display:${page.src ? 'block' : 'none'};">
+                        <button type="button" class="btn-admin-upload" onclick="this.nextElementSibling.click()">Upload Image 📸</button>
+                        <input type="file" accept="image/*" style="display:none" class="admin-file-input">
+                        <input type="hidden" data-field="src" value="${_esc(page.src)}">
+                    </div>
+                    <label class="admin-field-label">Caption</label>
+                    <input class="admin-input" data-field="caption" value="${_esc(page.caption)}" placeholder="Caption...">
+                `;
+                _bindCardActions(card, 'ad-scrapbook-list', WEBSITE_DATA.scrapbookImages, i, renderAdminScrapbook);
+                return card;
+            }
+
+            document.getElementById('ad-scrapbook-add').addEventListener('click', () => {
+                WEBSITE_DATA.scrapbookImages.push({ src: '', caption: 'New page 🌸' });
+                renderAdminScrapbook();
+            });
+
+            // ---- Balloon Game Admin ----
+            function renderAdminBalloon() {
+                const list = document.getElementById('ad-balloon-list');
+                if (!list) return;
+                list.innerHTML = '';
+                WEBSITE_DATA.balloonMessages.forEach((msg, i) => {
+                    list.appendChild(makeBalloonCard(msg, i));
+                });
+            }
+
+            function makeBalloonCard(msg, i) {
+                const card = document.createElement('div');
+                card.className = 'admin-card';
+                card.innerHTML = `
+                    <div class="admin-card-header">
+                        <span class="admin-card-title">Message ${i + 1}</span>
+                        <div class="admin-card-actions">
+                            <button class="btn-admin-move" data-dir="up">↑</button>
+                            <button class="btn-admin-move" data-dir="down">↓</button>
+                            <button class="btn-admin-del">✕ Remove</button>
+                        </div>
+                    </div>
+                    <input class="admin-input" data-simple-item value="${_esc(msg)}" placeholder="Balloon message...">
+                `;
+                _bindCardActions(card, 'ad-balloon-list', WEBSITE_DATA.balloonMessages, i, renderAdminBalloon);
+                return card;
+            }
+
+            document.getElementById('ad-balloon-add').addEventListener('click', () => {
+                WEBSITE_DATA.balloonMessages.push('New message! 🎈');
+                renderAdminBalloon();
+            });
+
+            async function adminUploadImage(file) {
+                if (!supabaseClient) {
+                    alert('Supabase not connected. Cannot upload.');
+                    return null;
+                }
+                try {
+                    const ext = file.name.split('.').pop() || 'jpg';
+                    const fileName = `admin_${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${ext}`;
+                    const mimeType = file.type || 'image/jpeg';
+                    const { error } = await supabaseClient.storage.from('media').upload(fileName, file, {
+                        cacheControl: '3600', upsert: false, contentType: mimeType
+                    });
+                    if (error) throw error;
+                    const { data: { publicUrl } } = supabaseClient.storage.from('media').getPublicUrl(fileName);
+                    return publicUrl;
+                } catch (err) {
+                    console.error("Admin upload error:", err);
+                    alert("Upload failed: " + err.message);
+                    return null;
+                }
+            }
+
+            // ---- Shared card action binder (delete + reorder) ----
+            function _bindCardActions(card, listId, dataArr, index, rerenderFn) {
+                const delBtn = card.querySelector('.btn-admin-del');
+                const upBtn = card.querySelector('[data-dir="up"]');
+                const downBtn = card.querySelector('[data-dir="down"]');
+                const fileInputs = card.querySelectorAll('.admin-file-input');
+
+                if (delBtn) delBtn.addEventListener('click', () => {
+                    dataArr.splice(index, 1);
+                    rerenderFn();
+                });
+                if (upBtn) upBtn.addEventListener('click', () => {
+                    if (index > 0) {
+                        [dataArr[index - 1], dataArr[index]] = [dataArr[index], dataArr[index - 1]];
+                        rerenderFn();
+                    }
+                });
+                if (downBtn) downBtn.addEventListener('click', () => {
+                    if (index < dataArr.length - 1) {
+                        [dataArr[index], dataArr[index + 1]] = [dataArr[index + 1], dataArr[index]];
+                        rerenderFn();
+                    }
+                });
+
+                fileInputs.forEach(input => {
+                    input.addEventListener('change', async (e) => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        const btn = input.previousElementSibling;
+                        btn.textContent = 'uploading... ⏳';
+                        btn.disabled = true;
+                        const url = await adminUploadImage(file);
+                        if (url) {
+                            input.nextElementSibling.value = url;
+                            collectAllForms();
+                            saveData();
+                            applyDataToPage();
+                            rerenderFn();
+                        } else {
+                            btn.textContent = 'Upload Image 📸';
+                            btn.disabled = false;
+                        }
+                    });
+                });
+            }
+
+            // ---- Escape HTML for form values ----
+            function _esc(str) {
+                if (!str) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+            }
+        })();
+        /* ============ END ADMIN DASHBOARD ============ */
 
         /* ---------------- PHOTOBOOTH LOGIC ---------------- */
         let pbActiveSlot = 0;
