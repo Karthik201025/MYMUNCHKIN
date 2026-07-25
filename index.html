@@ -3561,7 +3561,17 @@
             adminPassword: "admin123"
         };
 
-        /* ================= DATA LAYER: localStorage persistence ================= */
+        /* ================= SUPABASE INITIALIZATION ================= */
+        const SUPABASE_URL = "https://ubalypnevkpdyuhbkpcf.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_n5Jr0SdD9eK4qDJ4e5Xrsg_LdHv8KGf";
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+        if (!supabaseClient) {
+            console.warn('Supabase SDK not loaded — Admin edits and media uploads will fail.');
+        }
+
+        /* ================= DATA LAYER: Supabase persistence ================= */
         const DATA_KEY = 'munchkin_website_data';
 
         // Deep-clone defaults from WEBSITE_CONFIG so we never mutate the original
@@ -3589,34 +3599,56 @@
         // WEBSITE_DATA: the live, editable data object
         let WEBSITE_DATA = getDefaults();
 
-        function loadData() {
+        async function loadData() {
+            if (!supabaseClient) {
+                _syncConfigFromData();
+                return;
+            }
             try {
-                const raw = localStorage.getItem(DATA_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    // Merge: override defaults with saved keys
-                    WEBSITE_DATA = Object.assign(getDefaults(), parsed);
+                const { data, error } = await supabaseClient
+                    .from('website_config')
+                    .select('data')
+                    .eq('id', 'singleton')
+                    .single();
+                
+                if (data && data.data) {
+                    WEBSITE_DATA = Object.assign(getDefaults(), data.data);
+                } else if (error && error.code === 'PGRST116') {
+                    // No data found. Perform one-time migration from localStorage if it exists.
+                    const localRaw = localStorage.getItem(DATA_KEY);
+                    if (localRaw) {
+                        try {
+                            WEBSITE_DATA = Object.assign(getDefaults(), JSON.parse(localRaw));
+                            localStorage.removeItem(DATA_KEY);
+                        } catch (e) { }
+                    }
+                    // Insert the initial singleton row
+                    await supabaseClient.from('website_config').insert({ id: 'singleton', data: WEBSITE_DATA });
+                } else if (error) {
+                    console.error('loadData: Supabase error', error);
                 }
             } catch (e) {
-                console.warn('loadData: failed to parse localStorage', e);
-                WEBSITE_DATA = getDefaults();
+                console.warn('loadData: failed', e);
             }
-            // Sync WEBSITE_CONFIG arrays so existing render functions use the live data
             _syncConfigFromData();
         }
 
-        function saveData() {
+        async function saveData() {
+            if (!supabaseClient) return;
             try {
-                localStorage.setItem(DATA_KEY, JSON.stringify(WEBSITE_DATA));
+                const { error } = await supabaseClient
+                    .from('website_config')
+                    .upsert({ id: 'singleton', data: WEBSITE_DATA });
+                if (error) throw error;
                 _syncConfigFromData();
             } catch (e) {
                 console.warn('saveData: failed', e);
             }
         }
 
-        function resetData() {
-            localStorage.removeItem(DATA_KEY);
+        async function resetData() {
             WEBSITE_DATA = getDefaults();
+            await saveData();
             _syncConfigFromData();
         }
 
@@ -3630,8 +3662,9 @@
             WEBSITE_CONFIG.futurePlans = WEBSITE_DATA.futurePlans;
         }
 
-        // Load persisted data immediately (before any render calls)
-        loadData();
+        // Load persisted data async immediately (rendering depends on it, but we can't block here)
+        // applyDataToPage will be called after this resolves.
+        const dataLoadPromise = loadData();
 
         // --- Music System Initialization ---
         function initMusicSystem() {
@@ -3867,24 +3900,12 @@
               (repeat for love_letters and love_media) — only add an anon "delete"/"update"
               policy too if you actually want visitors to be able to remove entries, since
               skipping it keeps the delete button working for you but blocks it for randoms.
-        */
-        const SUPABASE_URL = "https://ubalypnevkpdyuhbkpcf.supabase.co";
-        const SUPABASE_ANON_KEY = "sb_publishable_n5Jr0SdD9eK4qDJ4e5Xrsg_LdHv8KGf";
         // Guard: if the Supabase CDN script fails to load, window.supabase is
         // undefined and createClient() would THROW — halting the entire script and
         // killing navigation (the tab listeners are registered further down). Fall
         // back to null so the rest of the site (nav, music, timeline, games…)
         // keeps working even when Supabase is unreachable. The data loaders below
         // already wrap their calls in try/catch, so they degrade gracefully.
-        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-            : null;
-        if (!supabaseClient) {
-            console.warn('Supabase SDK not loaded — gallery/notes/letters are disabled, but navigation and everything else still work.');
-        }
-        if (SUPABASE_URL.includes('YOUR_SUPABASE')) {
-            console.warn('Notes and letters will not save yet — add your Supabase URL and anon key near the top of the script.');
-        }
 
 
         /* ================= NEW FEATURES JAVASCRIPT ================= */
@@ -4718,8 +4739,10 @@
             renderScrapbook();
         }
 
-        // Apply persisted data to page immediately
-        applyDataToPage();
+        // Apply persisted data to page after async load finishes
+        dataLoadPromise.then(() => {
+            applyDataToPage();
+        });
 
         /* ====================================================================
            ADMIN DASHBOARD LOGIC
@@ -4864,9 +4887,9 @@
 
             // --- Save All ---
             if (saveAllBtn) {
-                saveAllBtn.addEventListener('click', () => {
+                saveAllBtn.addEventListener('click', async () => {
                     collectAllForms();
-                    saveData();
+                    await saveData();
                     applyDataToPage();
                     showSuccessToast('✅ All changes saved!');
                 });
@@ -4874,12 +4897,12 @@
 
             // --- Reset to Defaults ---
             if (resetBtn) {
-                resetBtn.addEventListener('click', () => {
+                resetBtn.addEventListener('click', async () => {
                     if (!confirm('Reset ALL content to defaults? This cannot be undone.')) return;
-                    resetData();
+                    await resetData();
                     applyDataToPage();
                     populateAdminForms();
-                    showSuccessToast('↺ Reset to defaults!');
+                    showSuccessToast('✅ Reset to defaults!');
                 });
             }
 
@@ -4995,9 +5018,9 @@
                 return card;
             }
 
-            document.getElementById('ad-timeline-add').addEventListener('click', () => {
+            document.getElementById('ad-timeline-add').addEventListener('click', async () => {
                 WEBSITE_DATA.timeline.push({ title: 'New Event', date: 'Date', description: '', image: '' });
-                saveData();
+                await saveData();
                 renderTimeline();
                 renderAdminTimeline();
             });
@@ -5211,12 +5234,12 @@
                 return card;
             }
 
-            document.getElementById('ad-future-add').addEventListener('click', () => {
+            document.getElementById('ad-future-add').addEventListener('click', async () => {
                 if (!WEBSITE_DATA.futurePlans) {
                     WEBSITE_DATA.futurePlans = JSON.parse(JSON.stringify(WEBSITE_CONFIG.futurePlans));
                 }
                 WEBSITE_DATA.futurePlans.push({ title: 'New Plan 🌟', desc: '', image: '' });
-                saveData();
+                await saveData();
                 renderFuture();
                 renderAdminFuture();
             });
@@ -5250,12 +5273,14 @@
                 const downBtn = card.querySelector('[data-dir="down"]');
                 const fileInputs = card.querySelectorAll('.admin-file-input');
 
-                function _afterMutation() {
+                async function _afterMutation() {
                     rerenderFn();
-                    saveData();
+                    await saveData();
                     // If this list is the timeline, immediately refresh the visible section
                     if (dataArr === WEBSITE_DATA.timeline) {
                         renderTimeline();
+                    } else if (dataArr === WEBSITE_DATA.futurePlans) {
+                        renderFuture();
                     }
                 }
 
@@ -5287,7 +5312,7 @@
                         if (url) {
                             input.nextElementSibling.value = url;
                             collectAllForms();
-                            saveData();
+                            await saveData();
                             applyDataToPage();
                             rerenderFn();
                         } else {
