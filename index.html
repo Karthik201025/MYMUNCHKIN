@@ -3437,6 +3437,14 @@
                     <button class="btn-admin-add" id="ad-balloon-add">+ Add Message</button>
                 </div>
 
+                <!-- Our Future -->
+                <div class="admin-section" id="admin-future">
+                    <h3>Our Future</h3>
+                    <p style="color:var(--plum-soft);font-size:13px;margin-bottom:14px;">Edit the cards shown on the Our Future timeline.</p>
+                    <div class="admin-card-list" id="ad-future-list"></div>
+                    <button class="btn-admin-add" id="ad-future-add">+ Add Future Card</button>
+                </div>
+
                 <!-- Love Vault -->
                 <div class="admin-section" id="admin-vault">
                     <h3>Love Vault</h3>
@@ -3570,6 +3578,7 @@
                 openWhenLetters: JSON.parse(JSON.stringify(WEBSITE_CONFIG.openWhenLetters)),
                 scrapbookImages: JSON.parse(JSON.stringify(WEBSITE_CONFIG.scrapbookImages)),
                 balloonMessages: [...WEBSITE_CONFIG.balloonMessages],
+                futurePlans: JSON.parse(JSON.stringify(WEBSITE_CONFIG.futurePlans)),
                 vaultPassword: WEBSITE_CONFIG.vaultPassword,
                 vaultTitle: WEBSITE_CONFIG.vaultTitle,
                 vaultMessage: WEBSITE_CONFIG.vaultMessage,
@@ -3618,6 +3627,7 @@
             WEBSITE_CONFIG.openWhenLetters = WEBSITE_DATA.openWhenLetters;
             WEBSITE_CONFIG.scrapbookImages = WEBSITE_DATA.scrapbookImages;
             WEBSITE_CONFIG.balloonMessages = WEBSITE_DATA.balloonMessages;
+            WEBSITE_CONFIG.futurePlans = WEBSITE_DATA.futurePlans;
         }
 
         // Load persisted data immediately (before any render calls)
@@ -3717,11 +3727,14 @@
         function renderFuture() {
             const container = document.querySelector('#tab-future .timeline-container');
             if (!container) return;
-            container.innerHTML = WEBSITE_CONFIG.futurePlans.map((item, i) => `
+            // Single source of truth: WEBSITE_DATA.futurePlans
+            WEBSITE_CONFIG.futurePlans = WEBSITE_DATA.futurePlans;
+            container.innerHTML = WEBSITE_DATA.futurePlans.map((item, i) => `
                 <div class="timeline-card reveal in" style="left:${i % 2 == 0 ? 0 : '50%'}">
                     <div class="timeline-content">
                         <h3>${item.title}</h3>
-                        <p>${item.desc}</p>
+                        <p>${item.desc || item.description || ''}</p>
+                        ${item.image ? `<img src="${item.image}" alt="" style="margin-top:10px;border-radius:10px;max-width:100%;">` : ''}
                     </div>
                 </div>
             `).join('');
@@ -4837,6 +4850,7 @@
                 renderAdminOpenWhen();
                 renderAdminScrapbook();
                 renderAdminBalloon();
+                renderAdminFuture();
             }
 
             function _set(id, val) {
@@ -4903,6 +4917,10 @@
 
                 // Balloon Messages
                 WEBSITE_DATA.balloonMessages = collectSimpleList('ad-balloon-list');
+
+                // Our Future
+                const rawFuture = collectCardList('ad-future-list', ['title', 'desc', 'image']);
+                WEBSITE_DATA.futurePlans = rawFuture;
 
                 _syncConfigFromData();
             }
@@ -5140,6 +5158,67 @@
             document.getElementById('ad-balloon-add').addEventListener('click', () => {
                 WEBSITE_DATA.balloonMessages.push('New message! 🎈');
                 renderAdminBalloon();
+            });
+
+            // ---- Our Future Admin ----
+            function renderAdminFuture() {
+                const list = document.getElementById('ad-future-list');
+                if (!list) return;
+                list.innerHTML = '';
+                // Back-compat: ensure field exists for old saved data
+                if (!WEBSITE_DATA.futurePlans) {
+                    WEBSITE_DATA.futurePlans = JSON.parse(JSON.stringify(WEBSITE_CONFIG.futurePlans));
+                }
+                WEBSITE_DATA.futurePlans.forEach((item, i) => {
+                    list.appendChild(makeFutureCard(item, i));
+                });
+            }
+
+            function makeFutureCard(item, i) {
+                const card = document.createElement('div');
+                card.className = 'admin-card';
+                card.innerHTML = `
+                    <div class="admin-card-header">
+                        <span class="admin-card-title">Card ${i + 1}</span>
+                        <div class="admin-card-actions">
+                            <button class="btn-admin-move" data-dir="up">↑</button>
+                            <button class="btn-admin-move" data-dir="down">↓</button>
+                            <button class="btn-admin-del">✕ Remove</button>
+                        </div>
+                    </div>
+                    <div class="admin-card-row">
+                        <div>
+                            <label class="admin-field-label">Title</label>
+                            <input class="admin-input" data-field="title" value="${_esc(item.title || '')}" placeholder="e.g. Travel the World ✈️">
+                        </div>
+                        <div>
+                            <label class="admin-field-label">Image (optional)</label>
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <img src="${_esc(item.image || '')}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;display:${item.image ? 'block' : 'none'};">
+                                <button type="button" class="btn-admin-upload" onclick="this.nextElementSibling.click()">Upload 📸</button>
+                                <input type="file" accept="image/*" style="display:none" class="admin-file-input">
+                                <input type="hidden" data-field="image" value="${_esc(item.image || '')}">
+                            </div>
+                        </div>
+                    </div>
+                    <label class="admin-field-label">Description</label>
+                    <textarea class="admin-textarea" data-field="desc" rows="2">${_esc(item.desc || item.description || '')}</textarea>
+                `;
+                _bindCardActions(card, 'ad-future-list', WEBSITE_DATA.futurePlans, i, () => {
+                    renderAdminFuture();
+                    renderFuture();
+                });
+                return card;
+            }
+
+            document.getElementById('ad-future-add').addEventListener('click', () => {
+                if (!WEBSITE_DATA.futurePlans) {
+                    WEBSITE_DATA.futurePlans = JSON.parse(JSON.stringify(WEBSITE_CONFIG.futurePlans));
+                }
+                WEBSITE_DATA.futurePlans.push({ title: 'New Plan 🌟', desc: '', image: '' });
+                saveData();
+                renderFuture();
+                renderAdminFuture();
             });
 
             async function adminUploadImage(file) {
