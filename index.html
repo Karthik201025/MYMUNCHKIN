@@ -3648,18 +3648,28 @@
         }
 
         // --- Dynamic Render Functions ---
+        // io is declared here so renderTimeline() can re-observe freshly injected cards
+        let _revealObserver = null;
+
         function renderTimeline() {
             const container = document.querySelector('#tab-timeline .timeline-container');
             if (!container) return;
+            // Single source of truth: WEBSITE_CONFIG.timeline (always synced from WEBSITE_DATA)
+            WEBSITE_CONFIG.timeline = WEBSITE_DATA.timeline;
             container.innerHTML = WEBSITE_CONFIG.timeline.map((item, i) => `
                 <div class="timeline-card reveal" style="left:${i % 2 == 0 ? 0 : '50%'}">
                     <div class="timeline-content">
                         <h3>${item.title}</h3>
+                        ${item.date ? `<span class="timeline-date" style="font-size:12px;color:var(--plum-soft);display:block;margin-bottom:6px;">${item.date}</span>` : ''}
                         <p>${item.description}</p>
                         ${item.image ? `<img src="${item.image}" alt="Memory">` : ''}
                     </div>
                 </div>
             `).join('');
+            // Re-observe all newly injected reveal elements
+            if (_revealObserver) {
+                container.querySelectorAll('.reveal').forEach(el => _revealObserver.observe(el));
+            }
         }
 
         function renderOpenWhen() {
@@ -4212,10 +4222,10 @@
 
         /* ---------------- scroll reveal ---------------- */
         const revealEls = document.querySelectorAll('.reveal');
-        const io = new IntersectionObserver((entries) => {
+        _revealObserver = new IntersectionObserver((entries) => {
             entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
         }, { threshold: 0.15 });
-        revealEls.forEach(el => io.observe(el));
+        revealEls.forEach(el => _revealObserver.observe(el));
 
         /* ---------------- helpers ---------------- */
         function escapeHtml(str) {
@@ -4947,13 +4957,17 @@
                             <input class="admin-input" data-field="title" value="${_esc(item.title)}" placeholder="Event title">
                         </div>
                         <div>
-                            <label class="admin-field-label">Image</label>
-                            <div style="display:flex; gap:10px; align-items:center;">
-                                <img src="${_esc(item.image || '')}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;display:${item.image ? 'block' : 'none'};">
-                                <button type="button" class="btn-admin-upload" onclick="this.nextElementSibling.click()">Upload 📸</button>
-                                <input type="file" accept="image/*" style="display:none" class="admin-file-input">
-                                <input type="hidden" data-field="image" value="${_esc(item.image || '')}">
-                            </div>
+                            <label class="admin-field-label">Date</label>
+                            <input class="admin-input" data-field="date" value="${_esc(item.date || '')}" placeholder="Jan 1, 2023">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="admin-field-label">Image</label>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <img src="${_esc(item.image || '')}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;display:${item.image ? 'block' : 'none'};">
+                            <button type="button" class="btn-admin-upload" onclick="this.nextElementSibling.click()">Upload 📸</button>
+                            <input type="file" accept="image/*" style="display:none" class="admin-file-input">
+                            <input type="hidden" data-field="image" value="${_esc(item.image || '')}">
                         </div>
                     </div>
                     <label class="admin-field-label">Description</label>
@@ -4965,6 +4979,8 @@
 
             document.getElementById('ad-timeline-add').addEventListener('click', () => {
                 WEBSITE_DATA.timeline.push({ title: 'New Event', date: 'Date', description: '', image: '' });
+                saveData();
+                renderTimeline();
                 renderAdminTimeline();
             });
 
@@ -5155,20 +5171,29 @@
                 const downBtn = card.querySelector('[data-dir="down"]');
                 const fileInputs = card.querySelectorAll('.admin-file-input');
 
+                function _afterMutation() {
+                    rerenderFn();
+                    saveData();
+                    // If this list is the timeline, immediately refresh the visible section
+                    if (dataArr === WEBSITE_DATA.timeline) {
+                        renderTimeline();
+                    }
+                }
+
                 if (delBtn) delBtn.addEventListener('click', () => {
                     dataArr.splice(index, 1);
-                    rerenderFn();
+                    _afterMutation();
                 });
                 if (upBtn) upBtn.addEventListener('click', () => {
                     if (index > 0) {
                         [dataArr[index - 1], dataArr[index]] = [dataArr[index], dataArr[index - 1]];
-                        rerenderFn();
+                        _afterMutation();
                     }
                 });
                 if (downBtn) downBtn.addEventListener('click', () => {
                     if (index < dataArr.length - 1) {
                         [dataArr[index], dataArr[index + 1]] = [dataArr[index + 1], dataArr[index]];
-                        rerenderFn();
+                        _afterMutation();
                     }
                 });
 
