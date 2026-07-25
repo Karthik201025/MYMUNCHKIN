@@ -167,14 +167,11 @@
             }
         }
 
-        /* ---------- Nav (overridden below by #mainNav) ---------- */
-        nav {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 999;
-        }
+        /* ---------- Nav ----------
+           NOTE: The old bare `nav { position:fixed; bottom:30px; … }` block was
+           removed. It duplicated and conflicted with `nav#mainNav` below
+           (bottom:30px vs 20px). `nav#mainNav` is the single source of truth for
+           nav positioning — there is only one <nav> in the document. */
 
         .tab-btn {
             font-family: 'Quicksand', sans-serif;
@@ -207,18 +204,23 @@
         }
 
         @media (max-width: 480px) {
-            nav {
-                gap: 2px;
+            /* Target nav#mainNav directly: a bare `nav` selector loses to
+               nav#mainNav on specificity, so the old `nav{gap:2px}` never applied. */
+            nav#mainNav {
+                gap: 10px;
+                padding: 8px 12px;
+                max-width: 94vw;
             }
 
             .tab-btn {
-                padding: 12px 15px;
-                gap: 0;
+                padding: 10px 14px;
+                font-size: 13px;
             }
 
-            .tab-label {
-                display: none;
-            }
+            /* IMPORTANT: .tab-label stays VISIBLE on mobile. The nav buttons have
+               no icons, so the old `.tab-label{display:none}` rendered every
+               button empty/invisible. The bar scrolls horizontally instead
+               (nav#mainNav has overflow-x:auto). */
         }
 
         main {
@@ -1691,16 +1693,42 @@
         /* --- Spotify Player / Music Player --- */
         #musicPlayer {
             position: fixed;
-            bottom: 20px;
+            /* MOVED to TOP-LEFT. The nav bar is a wide bottom-centered pill
+               (max-width ~90vw with 14 buttons), so a bottom-left player collided
+               with it on desktop AND mobile. The top-left corner is empty on every
+               viewport, so the player never covers the nav or any control. */
+            top: 20px;
             left: 20px;
-            z-index: 1000;
+            /* z-index 800 matches the documented hierarchy above
+               (nav 999 > modals 900 > player 800). It was 1000, which painted the
+               player ON TOP of the nav bar — that was the overlap. */
+            z-index: 800;
             padding: 10px;
             border-radius: 20px;
             display: flex;
             align-items: center;
             gap: 15px;
+            max-width: calc(100vw - 40px); /* never overflow the viewport */
             box-shadow: 0 10px 30px rgba(226, 65, 123, 0.2);
             transition: all 0.3s ease;
+        }
+
+        /* Responsive: keep the player compact on small screens so it stays
+           accessible without covering content. */
+        @media (max-width: 480px) {
+            #musicPlayer {
+                top: 12px;
+                left: 12px;
+                padding: 8px;
+                gap: 10px;
+            }
+
+            /* Spotify embed (if enabled via WEBSITE_CONFIG.spotifyLink) is injected
+               at width=300; shrink it so it fits narrow screens. */
+            #musicPlayer iframe {
+                width: 220px;
+                height: 80px;
+            }
         }
 
         #musicPlayer.spotify-mode {
@@ -2572,6 +2600,12 @@
             <p class="quote-block reveal">"of all the places on the internet, i still like this one the most — because
                 it has
                 you in it."</p>
+
+            <!-- ENTRY POINT of the unlock journey. Previously this button was
+                 misplaced inside the (locked) Vault, so the chain had no start and
+                 every nav tab stayed locked forever. -->
+            <div style="text-align:center; margin-top: 40px;"><button class="btn-pink unlock-next-btn"
+                    data-unlock="timeline">Unlock Our Story 📖</button></div>
         </section>
 
 
@@ -2749,6 +2783,11 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Bridge to the Vault. Nothing unlocked the Vault before, so it (and
+                 the Final Surprise behind it) were unreachable. -->
+            <div style="text-align:center; margin-top: 60px;"><button class="btn-pink unlock-next-btn"
+                    data-unlock="vault">Unlock Love Vault 🔐</button></div>
         </section>
 
         <!-- SECRET KITTY PAGE -->
@@ -2791,8 +2830,6 @@
                         🎁</button>
                 </div>
             </div>
-            <div style="text-align:center; margin-top: 40px;"><button class="btn-pink unlock-next-btn"
-                    data-unlock="timeline">Unlock Our Story 📖</button></div>
         </section>
 
         <!-- NOTES -->
@@ -3310,7 +3347,18 @@
         */
         const SUPABASE_URL = "https://ubalypnevkpdyuhbkpcf.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_n5Jr0SdD9eK4qDJ4e5Xrsg_LdHv8KGf";
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        // Guard: if the Supabase CDN script fails to load, window.supabase is
+        // undefined and createClient() would THROW — halting the entire script and
+        // killing navigation (the tab listeners are registered further down). Fall
+        // back to null so the rest of the site (nav, music, timeline, games…)
+        // keeps working even when Supabase is unreachable. The data loaders below
+        // already wrap their calls in try/catch, so they degrade gracefully.
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+        if (!supabaseClient) {
+            console.warn('Supabase SDK not loaded — gallery/notes/letters are disabled, but navigation and everything else still work.');
+        }
         if (SUPABASE_URL.includes('YOUR_SUPABASE')) {
             console.warn('Notes and letters will not save yet — add your Supabase URL and anon key near the top of the script.');
         }
@@ -3681,6 +3729,17 @@
             msg.textContent = context + ': ' + detail;
             toast.classList.add('show');
         }
+        // Soft log for BACKGROUND reads that run on page open. A gift site must
+        // look perfect for the recipient even when the Supabase backend can't be
+        // reached (offline, tables/RLS not configured yet, CORS, or the SDK didn't
+        // load). Popping a scary red "Something went wrong" toast for a non‑fatal
+        // empty gallery/notes/letters is a UX bug — so for reads we only log to the
+        // console (still visible to the site owner via DevTools). The data still
+        // loads and renders normally whenever the backend IS available.
+        // NOTE: user‑initiated WRITES (upload/save/delete) keep using showError().
+        function warnSoft(context, err) {
+            console.warn(context + ' — the site still works without it:', err && (err.message || err.error_description || err));
+        }
         document.getElementById('errorToastClose').addEventListener('click', () => {
             document.getElementById('errorToast').classList.remove('show');
         });
@@ -3697,7 +3756,7 @@
                 const { data, error } = await supabaseClient.from(MEDIA_TABLE).select('*').order('created_at', { ascending: false });
                 if (error) throw error;
                 mediaItems = data || [];
-            } catch (e) { showError('Could not load media', e); mediaItems = []; }
+            } catch (e) { warnSoft('Could not load media', e); mediaItems = []; }
             renderMedia();
         }
 
@@ -3901,7 +3960,7 @@
                 const { data, error } = await supabaseClient.from(NOTES_TABLE).select('*').order('created_at', { ascending: true });
                 if (error) throw error;
                 notes = (data || []).map(r => ({ id: r.id, text: r.text, signer: r.signer || '' }));
-            } catch (e) { showError('Could not load notes', e); notes = []; }
+            } catch (e) { warnSoft('Could not load notes', e); notes = []; }
             renderNotes();
         }
         function renderNotes() {
@@ -3971,7 +4030,7 @@
                 const { data, error } = await supabaseClient.from(LETTERS_TABLE).select('*').order('created_at', { ascending: true });
                 if (error) throw error;
                 letters = (data || []).map(r => ({ id: r.id, title: r.title || '', body: r.body, date: r.created_at }));
-            } catch (e) { showError('Could not load letters', e); letters = []; }
+            } catch (e) { warnSoft('Could not load letters', e); letters = []; }
             renderLetters();
         }
         function renderLetters() {
@@ -4456,6 +4515,6 @@
             });
         });
     </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a2098417cd1fd988',t:'MTc4NDk2NTIyMQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 
 </html>
